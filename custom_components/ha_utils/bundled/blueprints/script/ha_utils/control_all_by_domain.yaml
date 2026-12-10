@@ -2,8 +2,8 @@ blueprint:
   name: HA Utils - Control all by device type
   description: >
     Turn on or off every entity of a chosen device type (domain), with optional
-    exceptions. Leave exceptions empty to control all entities of that type —
-    for example all lights, or all fans.
+    floor limits and exceptions. Leave floors and exceptions empty to control
+    all entities of that type — for example all lights, or all fans.
   domain: script
   source_url: https://github.com/ep-ipc/ha-utils
   input:
@@ -45,6 +45,16 @@ blueprint:
               value: turn_off
             - label: Turn on
               value: turn_on
+    floors:
+      name: Floors
+      description: >
+        Limit to entities on these floors. Leave empty to include every
+        floor. Entities not assigned to an area/floor are skipped when
+        floors are selected.
+      default: []
+      selector:
+        floor:
+          multiple: true
     exclude_entities:
       name: Exceptions
       description: >
@@ -60,17 +70,23 @@ mode: single
 variables:
   device_domain: !input device_domain
   control_action: !input control_action
+  floors: !input floors
   exclude_entities: !input exclude_entities
 
 sequence:
   - variables:
       target_entities: >
         {% set exclude = exclude_entities if exclude_entities is list else ([exclude_entities] if exclude_entities else []) %}
-        {{ states
+        {% set floors = floors if floors is list else ([floors] if floors else []) %}
+        {% set domain_entities = states
            | selectattr('domain', 'eq', device_domain)
            | map(attribute='entity_id')
-           | reject('in', exclude)
-           | list }}
+           | list %}
+        {% if floors %}
+          {% set on_floors = floors | map('floor_entities') | sum(start=[]) %}
+          {% set domain_entities = domain_entities | select('in', on_floors) | list %}
+        {% endif %}
+        {{ domain_entities | reject('in', exclude) | list }}
   - condition: template
     value_template: "{{ target_entities | count > 0 }}"
   - choose:

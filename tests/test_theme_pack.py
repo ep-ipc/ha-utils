@@ -122,6 +122,10 @@ def test_control_all_by_domain_script_blueprint() -> None:
 
     assert "domain: script" in text
     assert "device_domain:" in text
+    assert "floors:" in text
+    assert "floor:" in text
+    assert "multiple: true" in text
+    assert "floor_entities" in text
     assert "exclude_entities:" in text
     assert "homeassistant.turn_on" in text
     assert "homeassistant.turn_off" in text

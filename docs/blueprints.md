@@ -8,17 +8,18 @@ Weather alerts are signal devices, not blueprints. See [Devices](devices/README.
 
 Location: `bundled/blueprints/script/ha_utils/` (deployed to `/config/blueprints/script/ha_utils/`)
 
-Script blueprint that turns on or off every entity of a chosen device type (domain), with optional exceptions.
+Script blueprint that turns on or off every entity of a chosen device type (domain), with optional floor limits and exceptions.
 
 | Blueprint | Behavior |
 |-----------|----------|
-| HA Utils - Control all by device type | Turn on/off all entities of a domain, skipping any listed exceptions |
+| HA Utils - Control all by device type | Turn on/off all entities of a domain, optionally limited to floors, skipping any listed exceptions |
 
 Configurable inputs:
 
 - **Device type** — domain to control (`light`, `fan`, `switch`, `media_player`, `cover`, `humidifier`, `siren`, `input_boolean`)
 - **Action** — turn on or turn off
-- **Exceptions** — entities to leave alone; leave empty to control all entities of that type
+- **Floors** — optional multi-select; leave empty to include every floor. When set, only entities on those floors are controlled (unassigned entities are skipped)
+- **Exceptions** — entities to leave alone; leave empty to control all matching entities of that type
 
 Create a script from this blueprint (for example “All lights off”), then run it from the UI, Assist, a dashboard button, or another automation.
 
